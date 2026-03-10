@@ -3,7 +3,8 @@ import re
  
 from rdkit import Chem 
 from rdkit.Chem import AllChem 
-from rdkit.Chem import rdMolDescriptors 
+from rdkit.Chem import rdMolDescriptors
+from openpyxl import load_workbook 
  
 SOLVENT_DATA = [ 
     ('None', '-'), 
@@ -135,9 +136,9 @@ def build_route_line(task_type, functional, basis_set, extra_keywords, solvent):
  
 def build_gjf_text(title, coordinates, nproc, mem, route_lines, charge, multiplicity): 
     lines = [ 
-        f'%%nprocshared={nproc}', 
-        f'%%mem={mem}', 
-        '%%chk=opt.chk', 
+        f'%nprocshared={nproc}', 
+        f'%mem={mem}', 
+        '%chk=opt.chk', 
         route_lines['opt'], 
         '', 
         title, 
@@ -146,14 +147,14 @@ def build_gjf_text(title, coordinates, nproc, mem, route_lines, charge, multipli
         coordinates, 
         '', 
         '--link1--', 
-        '%%oldchk=opt.chk', 
-        '%%chk=SP_gas.chk', 
+        '%oldchk=opt.chk', 
+        '%chk=SP_gas.chk', 
         route_lines['gas'], 
         '', 
         '', 
         '--link1--', 
-        '%%oldchk=opt.chk', 
-        '%%chk=SP_solv.chk', 
+        '%oldchk=opt.chk', 
+        '%chk=SP_solv.chk', 
         route_lines['solv'], 
     ] 
     return chr(10).join(lines) + chr(10) * 3
@@ -191,3 +192,35 @@ def generate_gjf_file(smiles, outdir, names_path, filename, title, nproc, mem, o
     text = build_gjf_text(title_text, coordinates, nproc_value, mem_value, route_lines, charge_value, multiplicity_value) 
     output_path.write_text(text, encoding='utf-8') 
     return output_path, molecule_name, canonical, title_text
+
+
+def load_batch_rows_from_workbook(workbook_path):
+    workbook = load_workbook(filename=pathlib.Path(workbook_path), read_only=True, data_only=True)
+    sheet = workbook.worksheets[0]
+    rows = []
+    for row_number, values in enumerate(sheet.iter_rows(values_only=True), start=1):
+        first = values[0] if len(values) > 0 else None
+        second = values[1] if len(values) > 1 else None
+        smiles = "" if first is None else str(first).strip()
+        filename = "" if second is None else str(second).strip()
+        if row_number == 1 and smiles.lower() == "smiles" and filename.lower() == "filename":
+            continue
+        if not smiles and not filename:
+            continue
+        rows.append({"row_number": row_number, "smiles": smiles, "filename": filename})
+    workbook.close()
+    return rows
+
+def run_batch_generation(rows, outdir, names_path, title, nproc, mem, opt_basis, functional, sp_basis, extra, charge, multiplicity, solvent):
+    results = []
+    success_count = 0
+    failure_count = 0
+    for row in rows:
+        try:
+            output_path, molecule_name, canonical, title_text = generate_gjf_file(row.get("smiles", ""), outdir, names_path, row.get("filename", ""), title, nproc, mem, opt_basis, functional, sp_basis, extra, charge, multiplicity, solvent)
+            success_count += 1
+            results.append({"row_number": row.get("row_number"), "smiles": row.get("smiles", ""), "filename": row.get("filename", ""), "status": "generated", "output_path": str(output_path), "molecule_name": molecule_name, "canonical": canonical, "title": title_text, "error": ""})
+        except Exception as exc:
+            failure_count += 1
+            results.append({"row_number": row.get("row_number"), "smiles": row.get("smiles", ""), "filename": row.get("filename", ""), "status": "failed", "output_path": "", "molecule_name": "", "canonical": "", "title": "", "error": str(exc)})
+    return results, {"total_count": len(rows), "success_count": success_count, "failure_count": failure_count}
