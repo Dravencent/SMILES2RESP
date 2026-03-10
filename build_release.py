@@ -5,7 +5,7 @@ import subprocess
 from datetime import datetime 
 def main(): 
     ap = argparse.ArgumentParser() 
-    ap.add_argument('--tag', default='v100') 
+    ap.add_argument('--tag', default='v110') 
     args = ap.parse_args() 
     root = pathlib.Path(__file__).resolve().parent 
     portable_spec = root / f'RESP2_{args.tag}_portable.spec' 

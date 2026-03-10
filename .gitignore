@@ -9,3 +9,5 @@ verify_out/
 .smiles2gjf_ui_settings.json
 .resp2_ui_settings.json
 recent_history.json
+.codex/ 
+_*.py

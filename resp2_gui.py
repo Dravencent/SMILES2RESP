@@ -16,11 +16,11 @@ from rdkit import Chem
 from rdkit.Chem import AllChem  
 from rdkit.Chem import rdMolDescriptors  
   
-APP_TITLE = 'RESP2 Gaussian GJF Generator v1.0'
+APP_TITLE = 'RESP2 Gaussian GJF Generator v1.1'
 TEAM_NAME = '\u5317\u4eac\u7406\u5de5\u5927\u5b66\u5148\u8fdb\u80fd\u6e90\u6750\u6599\u53ca\u667a\u80fd\u7535\u6c60\u521b\u65b0\u56e2\u961f'  
 DEVELOPERS = '\u6e5b\u715c\uff0c\u9648\u6960\uff0c\u9648\u4eba\u6770'  
 RELEASE_DATE = '2026-03-10'  
-VERSION_TEXT = 'v1.0 software / tag v100'
+VERSION_TEXT = 'v1.1 software / tag v110'
 LICENSE_TEXT = 'MIT License'  
 CONTACT_EMAIL = '632275830@qq.com'  
 PROJECT_HOME = 'https://github.com/Dravencent/RESP2'
@@ -212,12 +212,10 @@ def build_gjf_text(title,coordinates,nproc,mem,route_lines,charge,multiplicity):
         route_lines['gas'],
         '',
         '',
-        '',
         '--link1--',
         '%oldchk=opt.chk',
         '%chk=SP_solv.chk',
         route_lines['solv'],
-        '',
         '',
         '',
     ]
@@ -265,16 +263,16 @@ class SmilesToGjfApp:
     def __init__(self, root): 
         self.root = root 
         self.root.title(APP_TITLE) 
-        self.root.geometry('1180x780') 
-        self.root.minsize(1040, 720) 
+        self.root.geometry('1280x860') 
+        self.root.minsize(1140, 780) 
         self.names_file = resource_path('common_names.tsv') 
         self.ui_settings_path = settings_path() 
         self.theme_palettes = { 
-            'dark': {'root_bg': '#0c1420', 'card_bg': '#141f2f', 'title': '#eaf2ff', 'text': '#bfd0e6', 'accent': '#49a4ff', 'input_bg': '#0e1825', 'input_fg': '#e8f0ff'}, 
-            'light': {'root_bg': '#ecf1f9', 'card_bg': '#f8fbff', 'title': '#1d2b42', 'text': '#425a78', 'accent': '#0f6bd8', 'input_bg': '#ffffff', 'input_fg': '#1d2b42'}, 
+            'dark': {'root_bg': '#111a22', 'card_bg': '#1a2630', 'title': '#eef5f4', 'text': '#b8c7ca', 'accent': '#79c8b5', 'input_bg': '#152028', 'input_fg': '#eef5f2'}, 
+            'light': {'root_bg': '#edf3f1', 'card_bg': '#f8fcfa', 'title': '#2c4349', 'text': '#5e7178', 'accent': '#7bc9b6', 'input_bg': '#ffffff', 'input_fg': '#2c4349'}, 
         } 
         self.ui_text = { 
-            'en': {'generate_tab': 'Generate', 'about_tab': 'About', 'settings_tab': 'Settings', 'ready': 'Ready.', 'theme': 'Theme', 'language': 'Language', 'theme_apply': 'Apply', 'title_hint': 'RDKit workflow for generating Gaussian GJF files from SMILES.', 'profile_name': 'Profile name', 'save_profile': 'Save profile', 'load_profile': 'Load profile', 'profile_ok': 'Profile saved/loaded.', 'cmd_preview': 'Batch command preview', 'copy_cmd': 'Copy command', 'copy_route': 'Copy route'}, 
+            'en': {'generate_tab': 'Generate', 'about_tab': 'About', 'settings_tab': 'Settings', 'ready': 'Ready.', 'theme': 'Theme', 'language': 'Language', 'theme_apply': 'Apply', 'title_hint': 'Queue geometry, inspect the route chain, and ship a clean RESP2 Gaussian deck.', 'profile_name': 'Profile name', 'save_profile': 'Save profile', 'load_profile': 'Load profile', 'profile_ok': 'Profile saved/loaded.', 'cmd_preview': 'Launch command preview', 'copy_cmd': 'Copy command', 'copy_route': 'Copy route'}, 
             'zh': {'generate_tab': '生成', 'about_tab': '关于', 'settings_tab': '设置', 'ready': '就绪。', 'theme': '主题', 'language': '语言', 'theme_apply': '应用', 'title_hint': '基于 RDKit 的 SMILES 到 Gaussian GJF 生成流程。', 'profile_name': '预设名称', 'save_profile': '保存预设', 'load_profile': '加载预设', 'profile_ok': '预设保存/加载完成。', 'cmd_preview': '批处理命令预览', 'copy_cmd': '复制命令', 'copy_route': '复制路由行'}, 
         } 
         self._load_ui_settings() 
@@ -324,19 +322,19 @@ class SmilesToGjfApp:
     def _setup_style(self): 
         self.style = ttk.Style() 
         self.style.theme_use('clam') 
-        self.style.configure('Root.TFrame', background='#0f1724') 
-        self.style.configure('Card.TFrame', background='#152236', borderwidth=1, relief='solid') 
-        self.style.configure('Title.TLabel', background='#0f1724', foreground='#eaf2ff', font=('Segoe UI', 20, 'bold')) 
-        self.style.configure('Hint.TLabel', background='#0f1724', foreground='#b8c9e6', font=('Segoe UI', 10)) 
-        self.style.configure('CardTitle.TLabel', background='#152236', foreground='#eaf2ff', font=('Segoe UI Semibold', 11, 'bold')) 
-        self.style.configure('TNotebook', background='#0f1724', borderwidth=0) 
-        self.style.configure('TNotebook.Tab', font=('Segoe UI', 10, 'bold'), padding=(14, 8)) 
-        self.style.map('TNotebook.Tab', background=[('selected', '#2d86ff')], foreground=[('selected', '#ffffff')]) 
-        self.style.configure('TButton', padding=(10, 6), font=('Segoe UI', 10)) 
-        self.style.configure('Primary.TButton', padding=(12, 7), font=('Segoe UI Semibold', 10, 'bold')) 
-        self.style.configure('Secondary.TButton', padding=(10, 6), font=('Segoe UI', 10)) 
-        self.style.configure('Treeview', rowheight=24, font=('Segoe UI', 9)) 
-        self.style.configure('Treeview.Heading', font=('Segoe UI Semibold', 9, 'bold'))
+        self.style.configure('Root.TFrame', background='#111a22') 
+        self.style.configure('Card.TFrame', background='#1d2b34', borderwidth=1, relief='solid') 
+        self.style.configure('Title.TLabel', background='#111a22', foreground='#eef5f4', font=('Bahnschrift', 20, 'bold')) 
+        self.style.configure('Hint.TLabel', background='#111a22', foreground='#b8c9e6', font=('Bahnschrift', 10)) 
+        self.style.configure('CardTitle.TLabel', background='#1d2b34', foreground='#eef5f4', font=('Bahnschrift SemiBold', 11, 'bold')) 
+        self.style.configure('TNotebook', background='#111a22', borderwidth=0) 
+        self.style.configure('TNotebook.Tab', font=('Bahnschrift', 10, 'bold'), padding=(14, 8)) 
+        self.style.map('TNotebook.Tab', background=[('selected', '#79c8b5')], foreground=[('selected', '#ffffff')]) 
+        self.style.configure('TButton', padding=(10, 6), font=('Bahnschrift', 10)) 
+        self.style.configure('Primary.TButton', padding=(12, 7), font=('Bahnschrift SemiBold', 10, 'bold')) 
+        self.style.configure('Secondary.TButton', padding=(10, 6), font=('Bahnschrift', 10)) 
+        self.style.configure('Treeview', rowheight=24, font=('Bahnschrift', 9)) 
+        self.style.configure('Treeview.Heading', font=('Bahnschrift SemiBold', 9, 'bold'))
 
  
     def _build_ui(self): 
@@ -344,11 +342,11 @@ class SmilesToGjfApp:
         root_frame.pack(fill='both', expand=True) 
         header = ttk.Frame(root_frame, style='Root.TFrame') 
         header.pack(fill='x') 
-        self.logo_label = ttk.Label(header, text='AI4B', style='CardTitle.TLabel') 
+        self.logo_label = ttk.Label(header, text='RESP2', style='CardTitle.TLabel') 
         self.logo_label.pack(side='left', padx=(0, 10)) 
         self.title_label = ttk.Label(header, text=APP_TITLE, style='Title.TLabel') 
         self.title_label.pack(side='left', anchor='w') 
-        self.subtitle_label = ttk.Label(root_frame, text='RDKit workflow for generating Gaussian GJF files from SMILES.', style='Hint.TLabel') 
+        self.subtitle_label = ttk.Label(root_frame, text='Queue geometry, inspect the route chain, and ship a clean RESP2 Gaussian deck.', style='Hint.TLabel') 
         self.subtitle_label.pack(anchor='w', pady=(3, 10)) 
         self.notebook = ttk.Notebook(root_frame) 
         self.notebook.pack(fill='both', expand=True) 
@@ -377,7 +375,7 @@ class SmilesToGjfApp:
         right.grid(row=0, column=1, sticky='nsew') 
         in_card = ttk.Frame(left, style='Card.TFrame', padding=12) 
         in_card.pack(fill='x', pady=(0, 8)) 
-        ttk.Label(in_card, text='Input and output', style='CardTitle.TLabel').grid(row=0, column=0, sticky='w', columnspan=4, pady=(0, 8)) 
+        ttk.Label(in_card, text='Mission setup', style='CardTitle.TLabel').grid(row=0, column=0, sticky='w', columnspan=4, pady=(0, 8)) 
         ttk.Label(in_card, text='SMILES').grid(row=1, column=0, sticky='w') 
         ttk.Entry(in_card, textvariable=self.smiles_var).grid(row=2, column=0, columnspan=4, sticky='we', pady=(2, 8)) 
         ttk.Label(in_card, text='Output directory').grid(row=3, column=0, sticky='w') 
@@ -389,7 +387,7 @@ class SmilesToGjfApp:
             in_card.grid_columnconfigure(c, weight=1) 
         cfg_card = ttk.Frame(left, style='Card.TFrame', padding=12) 
         cfg_card.pack(fill='x', pady=(0, 8)) 
-        ttk.Label(cfg_card, text='RESP2 settings', style='CardTitle.TLabel').grid(row=0, column=0, sticky='w', columnspan=4, pady=(0, 8)) 
+        ttk.Label(cfg_card, text='Route deck', style='CardTitle.TLabel').grid(row=0, column=0, sticky='w', columnspan=4, pady=(0, 8)) 
         ttk.Label(cfg_card, text='nprocshared').grid(row=1, column=0, sticky='w') 
         ttk.Entry(cfg_card, textvariable=self.nproc_var).grid(row=2, column=0, sticky='we', padx=(0, 8)) 
         ttk.Label(cfg_card, text='Memory').grid(row=1, column=1, sticky='w') 
@@ -425,7 +423,7 @@ class SmilesToGjfApp:
         ttk.Label(action, textvariable=self.info_var, foreground=ACCENT).pack(side='left', padx=(12, 0)) 
         right_top = ttk.Frame(right, style='Card.TFrame', padding=10) 
         right_top.pack(fill='x', pady=(0, 8)) 
-        ttk.Label(right_top, text='Route preview', style='CardTitle.TLabel').pack(anchor='w') 
+        ttk.Label(right_top, text='Route chain preview', style='CardTitle.TLabel').pack(anchor='w') 
         ttk.Entry(right_top, textvariable=self.route_preview_var).pack(fill='x', pady=(4, 8)) 
         ttk.Label(right_top, text='Batch command preview', style='CardTitle.TLabel').pack(anchor='w') 
         ttk.Entry(right_top, textvariable=self.batch_preview_var).pack(fill='x', pady=(4, 0))
@@ -433,16 +431,16 @@ class SmilesToGjfApp:
         preview_card.pack(fill='both', expand=True, pady=(0, 8))
         preview_head = ttk.Frame(preview_card, style='Card.TFrame')
         preview_head.pack(fill='x')
-        ttk.Label(preview_head, text='GJF Result Preview', style='CardTitle.TLabel').pack(side='left')
+        ttk.Label(preview_head, text='RESP2 output preview', style='CardTitle.TLabel').pack(side='left')
         ttk.Button(preview_head, text='Copy preview', command=self.copy_result_preview, style='Secondary.TButton').pack(side='right')
         self.result_preview_box = scrolledtext.ScrolledText(preview_card, height=16, font=('Consolas', 10))
         self.result_preview_box.pack(fill='both', expand=True, pady=(6, 4))
-        self.result_preview_box.insert('1.0', 'Press Preview GJF to inspect current output before writing file.')
+        self.result_preview_box.insert('1.0', 'Press Preview GJF to inspect the exact RESP2 route deck before writing the file.')
         self.result_preview_box.configure(state='disabled')
         ttk.Label(preview_card, textvariable=self.preview_status_var, style='Hint.TLabel').pack(anchor='w')
         log_card = ttk.Frame(right, style='Card.TFrame', padding=10) 
         log_card.pack(fill='both', expand=True) 
-        ttk.Label(log_card, text='Log', style='CardTitle.TLabel').pack(anchor='w') 
+        ttk.Label(log_card, text='Run log', style='CardTitle.TLabel').pack(anchor='w') 
         self.log_box = scrolledtext.ScrolledText(log_card, height=10, font=('Consolas', 10)) 
         self.log_box.pack(fill='both', expand=True, pady=(6, 0)) 
 
@@ -450,12 +448,12 @@ class SmilesToGjfApp:
     def _build_about_tab(self): 
         card = ttk.Frame(self.about_tab, style='Card.TFrame', padding=14) 
         card.pack(fill='both', expand=True, pady=(8, 0)) 
-        self.about_title_label = ttk.Label(card, text='软件简介与开发信息', style='CardTitle.TLabel') 
+        self.about_title_label = ttk.Label(card, text='RESP2 软件简介', style='CardTitle.TLabel') 
         self.about_title_label.pack(anchor='w') 
         about_text = ( 
-            '软件说明' + chr(10) + 
-            '本软件基于 RDKit，用于将 SMILES 生成 Gaussian gjf 输入文件。' + chr(10) + 
-            '支持可配置的 Gaussian 关键词、溶剂设置、批处理命令预览。' + chr(10) + chr(10) + 
+            '软件定位' + chr(10) + 
+            'RESP2 is a desktop tool that turns SMILES into Gaussian RESP2 input files.' + chr(10) + 
+            'RDKit builds 3D coordinates first, then the app assembles optimization, gas-phase SP, and solvated SP sections.' + chr(10) + chr(10) + 
             '开发信息' + chr(10) + 
             f'Team: {TEAM_NAME}' + chr(10) + 
             f'Developers: {DEVELOPERS}' + chr(10) + 
@@ -465,10 +463,10 @@ class SmilesToGjfApp:
             '联系方式' + chr(10) + 
             f'Email: {CONTACT_EMAIL}' + chr(10) + 
             f'Project GitHub: {PROJECT_HOME}' + chr(10) + f'Team Website: {TEAM_HOME}' + chr(10) + chr(10) + 
-            '溶剂数据来源' + chr(10) + 
+            '参考资料' + chr(10) + 
             f'{SOLVENT_SOURCE}' 
         ) 
-        self.about_box = scrolledtext.ScrolledText(card, width=120, height=30, font=('Segoe UI', 10), foreground=BODY_COLOR) 
+        self.about_box = scrolledtext.ScrolledText(card, width=120, height=30, font=('Bahnschrift', 10), foreground=BODY_COLOR) 
         self.about_box.pack(fill='both', expand=True, pady=(8, 0)) 
         self.about_box.insert('1.0', about_text) 
         self.about_box.configure(state='disabled')
@@ -520,19 +518,19 @@ class SmilesToGjfApp:
         palette = self.theme_palettes.get(self.theme_var.get(), self.theme_palettes[DEFAULT_THEME]) 
         self.style.configure('Root.TFrame', background=palette['root_bg']) 
         self.style.configure('Card.TFrame', background=palette['card_bg']) 
-        self.style.configure('Title.TLabel', background=palette['root_bg'], foreground=palette['title'], font=('Segoe UI', 19, 'bold')) 
-        self.style.configure('Hint.TLabel', background=palette['root_bg'], foreground=palette['text'], font=('Segoe UI', 10)) 
-        self.style.configure('CardTitle.TLabel', background=palette['card_bg'], foreground=palette['title'], font=('Segoe UI Semibold', 11, 'bold')) 
+        self.style.configure('Title.TLabel', background=palette['root_bg'], foreground=palette['title'], font=('Bahnschrift', 19, 'bold')) 
+        self.style.configure('Hint.TLabel', background=palette['root_bg'], foreground=palette['text'], font=('Bahnschrift', 10)) 
+        self.style.configure('CardTitle.TLabel', background=palette['card_bg'], foreground=palette['title'], font=('Bahnschrift SemiBold', 11, 'bold')) 
         self.style.configure('TNotebook', background=palette['root_bg'], borderwidth=0) 
-        self.style.configure('TNotebook.Tab', font=('Segoe UI', 10, 'bold'), padding=(14, 8)) 
+        self.style.configure('TNotebook.Tab', font=('Bahnschrift', 10, 'bold'), padding=(14, 8)) 
         self.style.map('TNotebook.Tab', background=[('selected', palette['accent'])], foreground=[('selected', '#ffffff')]) 
         self.style.configure('TEntry', fieldbackground=palette['input_bg'], foreground=palette['input_fg']) 
         self.style.configure('TCombobox', fieldbackground=palette['input_bg'], foreground=palette['input_fg'])
-        self.style.configure('TButton', padding=(10, 6), font=('Segoe UI', 10))
-        self.style.configure('Primary.TButton', padding=(12, 7), font=('Segoe UI Semibold', 10, 'bold'))
-        self.style.configure('Secondary.TButton', padding=(10, 6), font=('Segoe UI', 10))
-        self.style.configure('Treeview', rowheight=24, font=('Segoe UI', 9))
-        self.style.configure('Treeview.Heading', font=('Segoe UI Semibold', 9, 'bold')) 
+        self.style.configure('TButton', padding=(10, 6), font=('Bahnschrift', 10))
+        self.style.configure('Primary.TButton', padding=(12, 7), font=('Bahnschrift SemiBold', 10, 'bold'))
+        self.style.configure('Secondary.TButton', padding=(10, 6), font=('Bahnschrift', 10))
+        self.style.configure('Treeview', rowheight=24, font=('Bahnschrift', 9))
+        self.style.configure('Treeview.Heading', font=('Bahnschrift SemiBold', 9, 'bold')) 
         self.root.configure(bg=palette['root_bg']) 
         if hasattr(self, 'log_box'): 
             self.log_box.configure(background=palette['input_bg'], foreground=palette['input_fg'], insertbackground=palette['input_fg']) 
@@ -555,7 +553,7 @@ class SmilesToGjfApp:
         self.notebook.tab(self.batch_tab, text='Batch Center')
         self.notebook.tab(self.about_tab, text='About') 
         self.notebook.tab(self.settings_tab, text='Settings') 
-        self.subtitle_label.configure(text='RDKit workflow for generating Gaussian GJF files from SMILES.') 
+        self.subtitle_label.configure(text='Queue geometry, inspect the route chain, and ship a clean RESP2 Gaussian deck.') 
         if hasattr(self, 'settings_title_label'): 
             self.settings_title_label.configure(text='Settings') 
             self.theme_label.configure(text='Theme') 
@@ -598,9 +596,9 @@ class SmilesToGjfApp:
 
  
     def _load_logo(self): 
-        self.logo_label.configure(text='AI4B', image='') 
+        self.logo_label.configure(text='RESP2', image='') 
         if hasattr(self, 'about_logo_label'): 
-            self.about_logo_label.configure(text='AI4B', image='') 
+            self.about_logo_label.configure(text='RESP2', image='') 
 
  
     def update_route_preview(self):
