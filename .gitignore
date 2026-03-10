@@ -11,3 +11,4 @@ verify_out/
 recent_history.json
 .codex/ 
 _*.py
+.worktrees/
