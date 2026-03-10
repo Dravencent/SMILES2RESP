@@ -1,0 +1,14 @@
+# smiles,name,alias(optional)  
+C,methane  
+CC,ethane  
+CCC,propane  
+CCCC,butane  
+CCO,ethanol  
+CC(=O)O,acetic acid  
+c1ccccc1,benzene  
+CC(C)=O,acetone  
+CO,methanol  
+O,water  
+N,ammonia  
+NCC(=O)O,glycine  
+O=C1OCC(F)O1,fluoroethylene carbonate,FEC 
